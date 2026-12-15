@@ -1,4 +1,28 @@
 #!/usr/bin/env bash 
 set -euo pipefail 
 
-# TODO: Start PostgreSQL and the application containers.
+cd "$(dirname "$0")/.."
+
+sudo docker network inspect sis-network >/dev/null 2>&1 || sudo docker network create sis-network
+
+sudo docker volume create sis-data 
+
+if sudo docker container inspect sis-db >/dev/null 2>&1; then 
+   sudo docker start sis-db
+else 
+   sudo docker run -d --name sis-db \
+       --network sis-network \
+       --env-file .env \
+       -v sis-data:/var/lib/postgresql \
+       postgres:latest
+fi
+echo "Waiting for PostgreSQL..."
+
+for i in {1..30}; do 
+    sudo docker exec sis-db pg_isready -h localhost && break
+    sleep 2
+done 
+
+sudo docker exec sis-db pg_isready -h localhost
+echo "PostgreSQL is ready."
+
