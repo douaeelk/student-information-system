@@ -26,6 +26,8 @@ done
 sudo docker exec sis-db pg_isready -h localhost
 echo "PostgreSQL is ready."
 
+sudo docker exec -i sis-db sh -c 'psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:?POSTGRES_USER missing}" -d "${POSTGRES_DB:?POSTGRES_DB missing}"' < sql/schema.sql
+
 sudo docker build -t sis-app .
 
 sudo docker run --rm --name sis-app \
@@ -35,5 +37,5 @@ sudo docker run --rm --name sis-app \
          export PGHOST="$DB_HOST" PGPORT="$DB_PORT"
          export PGDATABASE="$POSTGRES_DB" PGUSER="$POSTGRES_USER"
          export PGPASSWORD="$POSTGRES_PASSWORD"
-         exec ./sis
-    ' 
+         exec ./sis "$@"
+    ' sh "$@"
