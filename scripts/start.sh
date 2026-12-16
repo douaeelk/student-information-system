@@ -37,5 +37,5 @@ sudo docker run --rm --name sis-app \
          export PGHOST="$DB_HOST" PGPORT="$DB_PORT"
          export PGDATABASE="$POSTGRES_DB" PGUSER="$POSTGRES_USER"
          export PGPASSWORD="$POSTGRES_PASSWORD"
-         exec ./sis
-    ' 
+         exec ./sis "$@"
+    ' sh "$@"
