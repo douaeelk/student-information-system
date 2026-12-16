@@ -7,6 +7,24 @@
 int main(int argc, char* argv[]) {
     const std::string command = argc > 1 ? argv[1] : "";
 
+    if ((command == "add" || command == "update") && argc == 7) {
+        for (int i = 2; i <= 6; ++i) {
+            if (std::string(argv[i]).find_first_not_of(" \t\r\n") == std::string::npos) {
+                std::cerr << "Student fields must not be blank.\n";
+                return 1;
+            }
+        }
+
+        const std::string email = argv[6];
+        const auto at = email.find('@');
+        if (at == std::string::npos || at == 0 || at + 1 == email.size() ||
+            email.find('@', at + 1) != std::string::npos ||
+            email.find_first_of(" \t\r\n") != std::string::npos) {
+            std::cerr << "Invalid email address.\n";
+            return 1;
+        }
+    }
+
     try {
         pqxx::connection db("connect_timeout=5");
         pqxx::work tx(db);
@@ -23,6 +41,7 @@ int main(int argc, char* argv[]) {
             const auto students = tx.exec(
                 "SELECT id, name, surname, department, email FROM students ORDER BY id"
             );
+
             std::cout << "ID | Name | Surname | Department | Email\n";
             for (const auto& student : students) {
                 std::cout << student[0].c_str() << " | "
@@ -37,6 +56,7 @@ int main(int argc, char* argv[]) {
                 "department = $4, email = $5 WHERE id = $1",
                 argv[2], argv[3], argv[4], argv[5], argv[6]
             );
+
             if (result.affected_rows() == 0) {
                 std::cerr << "Student not found.\n";
                 return 1;
@@ -45,6 +65,7 @@ int main(int argc, char* argv[]) {
             const auto result = tx.exec_params(
                 "DELETE FROM students WHERE id = $1", argv[2]
             );
+
             if (result.affected_rows() == 0) {
                 std::cerr << "Student not found.\n";
                 return 1;
