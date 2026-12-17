@@ -18,7 +18,7 @@ else
 fi
 echo "Waiting for PostgreSQL..."
 
-for i in {1..30}; do 
+for _ in {1..30}; do 
     sudo docker exec sis-db pg_isready -h localhost && break
     sleep 2
 done 
@@ -26,7 +26,7 @@ done
 sudo docker exec sis-db pg_isready -h localhost
 echo "PostgreSQL is ready."
 
-sudo docker exec -i sis-db sh -c 'psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:?POSTGRES_USER missing}" -d "${POSTGRES_DB:?POSTGRES_DB missing}"' < sql/schema.sql
+{ sudo docker exec -i sis-db sh -c 'psql -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:?POSTGRES_USER missing}" -d "${POSTGRES_DB:?POSTGRES_DB missing}"'; } < sql/schema.sql
 
 sudo docker build -t sis-app .
 
