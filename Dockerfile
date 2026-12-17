@@ -1,6 +1,7 @@
 FROM gcc:13
-RUN apt-get update && apt-get install -y libpqxx-dev libpq-dev
+RUN apt-get update && apt-get install -y make libpqxx-dev libpq-dev
 WORKDIR /app
-COPY src/main.cpp .
-RUN g++ main.cpp -o sis -lpqxx -lpq
+COPY Makefile .
+COPY src/main.cpp src/
+RUN make
 CMD ["./sis"]
