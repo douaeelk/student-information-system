@@ -90,7 +90,13 @@ int main(int argc, char* argv[]) {
         } else if (command == "delete") {
             std::cout << "Student deleted.\n";
         }
-    } catch (const std::exception& error) {
+        } catch (const pqxx::unique_violation&) {
+            std::cerr << "[ERROR] Student ID already exists.\n";
+            return 1;
+        } catch (const pqxx::broken_connection&) {
+            std::cerr << "[ERROR] Could not connect to PostgreSQL or the connection was lost.\n";
+            return 1;
+        } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
     }
