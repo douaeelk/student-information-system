@@ -14,7 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Configure test database
         run: cp .env.example .env
+
+      - name: Run student validation unit tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Isrc tests/test_student_validation.cpp -o /tmp/sis-validation-tests
+          /tmp/sis-validation-tests
+
+
       - name: Run CRUD integration test
         run: bash scripts/test-crud.sh
