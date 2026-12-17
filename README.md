@@ -1,15 +1,47 @@
-# student-information-system
-Individual System Programming project: a C++ command-line Student Information System using PostgreSQL, Docker, and Bash.
+# Student Information System
 
-## Planned features
+An individual System Programming project. This C++17 command-line application stores student records in PostgreSQL and uses Docker, Make, and Bash to build and run.
 
-- Add, list, update, and delete student records from the command line.
-- Store student records in PostgreSQL.
-- Start and stop the application and database containers with Bash scripts.
+## Quick start
 
-## Docker Hub image
-The initial v0.1 image is public and built for linux/arm64.
+From the repository root on Ubuntu with Docker installed and running:
 
-    docker pull douaeelkharrat/sis-project-app:v0.1
+```bash
+cp -n .env.example .env
+./scripts/start.sh list
+```
 
-https://hub.docker.com/r/douaeelkharrat/sis-project-app/tags 
+The startup script starts PostgreSQL, applies the database schema, builds the application, and runs the requested command. Student records persist in the `sis-data` Docker volume.
+
+## Student commands
+
+```bash
+./scripts/start.sh add S001 Lina Martin Informatique lina@example.com
+./scripts/start.sh list
+./scripts/start.sh update S001 Lina Martin Mathematiques lina@example.com
+./scripts/start.sh delete S001
+```
+
+The application rejects blank fields, invalid email formats, and duplicate student IDs. It also reports PostgreSQL connection failures.
+
+## Integration test
+
+```bash
+bash scripts/test-crud.sh
+```
+
+The test checks add, list, update, and delete with a temporary record. GitHub Actions runs this test on pull requests to `develop` and `main`.
+
+## Database reset
+
+`./scripts/reset.sh --reset` deletes all student records in the `sis-data` volume and recreates the database.
+
+## Docker Hub
+
+The initial public image, `v0.1`, was built for `linux/arm64`.
+
+```bash
+docker pull douaeelkharrat/sis-project-app:v0.1
+```
+
+[Docker Hub image tags](https://hub.docker.com/r/douaeelkharrat/sis-project-app/tags)
