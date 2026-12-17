@@ -79,6 +79,10 @@ int main(int argc, char* argv[]) {
 
         tx.commit();
 
+        std::clog << "[INFO] "
+                  << (argc == 1 ? "connection check" : command)
+                  << " succeeded.\n";
+
         if (argc == 1) {
             std::cout << "Database connected successfully!\n";
         } else if (command == "add") {
