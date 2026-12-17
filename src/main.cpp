@@ -4,22 +4,20 @@
 
 #include <pqxx/pqxx>
 
+#include "student_validation.hpp"
+
 int main(int argc, char* argv[]) {
     const std::string command = argc > 1 ? argv[1] : "";
 
     if ((command == "add" || command == "update") && argc == 7) {
         for (int i = 2; i <= 6; ++i) {
-            if (std::string(argv[i]).find_first_not_of(" \t\r\n") == std::string::npos) {
+            if (is_blank(argv[i])) {
                 std::cerr << "Student fields must not be blank.\n";
                 return 1;
             }
         }
 
-        const std::string email = argv[6];
-        const auto at = email.find('@');
-        if (at == std::string::npos || at == 0 || at + 1 == email.size() ||
-            email.find('@', at + 1) != std::string::npos ||
-            email.find_first_of(" \t\r\n") != std::string::npos) {
+     if (!is_valid_email(argv[6])) {
             std::cerr << "Invalid email address.\n";
             return 1;
         }
