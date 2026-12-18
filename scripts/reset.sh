@@ -9,10 +9,7 @@ fi
 
 cd "$(dirname "$0")/.."
 
-db_container=$(sudo docker container ls -aq --filter 'name=^/sis-db$')
-if [[ -n "$db_container" ]]; then
-    sudo docker container rm -f "$db_container"
-fi
+./scripts/stop.sh
 
 db_volume=$(sudo docker volume ls -q --filter 'name=^sis-data$')
 if [[ -n "$db_volume" ]]; then
